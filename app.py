@@ -39,7 +39,7 @@ def faq_response(user_input):
 
 # ================= AI PART (OpenRouter) =================
 
-API_KEY = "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"
+API_KEY = "your_key_here"
 
 def ai_response(user_input):
     try:
