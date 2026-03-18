@@ -1,14 +1,19 @@
 from flask import Flask, render_template, request, jsonify
 import json
 import string
+import requests
+import os
+from dotenv import load_dotenv
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
-import requests
 
 app = Flask(__name__)
 
-# ================= FAQ PART =================
+# ================= ENV LOAD =================
+load_dotenv()
+API_KEY = os.getenv("API_KEY")
 
+# ================= FAQ PART =================
 with open("data.json") as f:
     data = json.load(f)
 
@@ -31,16 +36,12 @@ def faq_response(user_input):
     similarity = cosine_similarity(user_vec, X)
     index = similarity.argmax()
 
-    # strict match
     if similarity[0][index] < 0.7:
         return None
 
     return answers[index]
 
-# ================= AI PART (OpenRouter) =================
-
-API_KEY = "your_key_here"
-
+# ================= AI PART =================
 def ai_response(user_input):
     try:
         response = requests.post(
@@ -58,7 +59,6 @@ def ai_response(user_input):
         )
 
         data = response.json()
-
         return data["choices"][0]["message"]["content"]
 
     except Exception as e:
@@ -66,7 +66,6 @@ def ai_response(user_input):
         return "AI not working."
 
 # ================= ROUTES =================
-
 @app.route("/")
 def home():
     return render_template("index.html")
@@ -75,7 +74,6 @@ def home():
 def get_bot_response():
     user_input = request.json["message"]
 
-    # FAQ first
     faq = faq_response(user_input)
 
     if faq:
@@ -86,6 +84,5 @@ def get_bot_response():
     return jsonify({"reply": reply})
 
 # ================= RUN =================
-
 if __name__ == "__main__":
     app.run(debug=True)
